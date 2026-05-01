@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mittelpunkt B1+ – Lernen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1928;
+    --card: #232235;
+    --border: #2e2d45;
+    --accent: #f7c948;
+    --accent2: #6c63ff;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #e8e6ff;
+    --muted: #7b79a8;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-right: 16px;
+    white-space: nowrap;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .nav-btn.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* HOME */
+  .home-hero {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+  .home-hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .home-hero h1 span { color: var(--accent); }
+  .home-hero p {
+    color: var(--muted);
+    margin-top: 12px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .week-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent2);
+  }
+  .day-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .day-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .day-card p { color: var(--muted); font-size: 0.8rem; margin-top: 6px; line-height: 1.4; }
+  .day-card .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+
+  /* FLASHCARDS */
+  .fc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .fc-meta h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .fc-counter {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .deck-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .deck-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+  .deck-btn.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+
+  .flashcard-wrap {
+    perspective: 1200px;
+    height: 280px;
+    margin-bottom: 24px;
+  }
+  .flashcard {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    text-align: center;
+  }
+  .fc-front {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .fc-back {
+    background: linear-gradient(135deg, #1e1b4b, #2d2263);
+    border: 1px solid var(--accent2);
+    transform: rotateY(180deg);
+  }
+  .fc-word {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .fc-article {
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  .fc-hint {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 16px;
+  }
+  .fc-translation {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .fc-example {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 14px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .fc-plural {
+    font-size: 0.8rem;
+    color: #a5b4fc;
+    margin-top: 6px;
+  }
+
+  .fc-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .fc-btn {
+    padding: 12px 28px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .fc-btn.wrong { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid var(--red); }
+  .fc-btn.correct { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid var(--green); }
+  .fc-btn.flip { background: var(--accent2); color: #fff; }
+  .fc-btn:hover { opacity: 0.85; transform: scale(1.03); }
+
+  .fc-score {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+    font-size: 0.85rem;
+  }
+  .score-correct { color: var(--green); }
+  .score-wrong { color: var(--red); }
+
+  /* QUIZ */
+  .quiz-q {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .quiz-q h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+  .quiz-q .q-type {
+    color: var(--accent);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--accent2); background: rgba(108,99,255,0.1); }
+  .quiz-opt.correct-ans { border-color: var(--green); background: rgba(74,222,128,0.1); color: var(--green); }
+  .quiz-opt.wrong-ans { border-color: var(--red); background: rgba(248,113,113,0.1); color: var(--red); }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(74,222,128,0.1); border: 1px solid var(--green); color: var(--green); }
+  .quiz-feedback.fail { background: rgba(248,113,113,0.1); border: 1px solid var(--red); color: var(--red); }
+
+  .quiz-next-btn {
+    margin-top: 16px;
+    padding: 10px 24px;
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    display: none;
+  }
+  .quiz-next-btn.show { display: inline-block; }
+
+  /* GRAMMAR */
+  .grammar-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .gram-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+  .gram-tab.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+  .gram-panel { display: none; }
+  .gram-panel.active { display: block; }
+
+  .gram-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .gram-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .gram-card p { color: var(--muted); font-size: 0.87rem; line-height: 1.6; margin-bottom: 10px; }
+  .gram-card .rule-box {
+    background: var(--surface);
+    border-left: 3px solid var(--accent2);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    margin: 10px 0;
+  }
+  .gram-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+  .gram-card th {
+    color: var(--accent);
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+  }
+  .gram-card td {
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--muted);
+  }
+  .gram-card td strong { color: var(--text); }
+  .gram-card .example {
+    color: #a5b4fc;
+    font-style: italic;
+    font-size: 0.83rem;
+  }
+  .gram-card .sk { color: var(--muted); font-size: 0.8rem; }
+
+  /* PLAN */
+  .plan-day {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .plan-day h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .plan-day h3 .day-num {
+    background: var(--accent2);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+  .plan-day ul { list-style: none; margin-top: 10px; }
+  .plan-day ul li {
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    gap: 8px;
+  }
+  .plan-day ul li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+  .tip-box {
+    background: rgba(247,201,72,0.08);
+    border: 1px solid rgba(247,201,72,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    line-height: 1.5;
+  }
+  .tip-box strong { display: block; margin-bottom: 4px; }
+
+  .done-screen {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .done-screen h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .done-screen p { color: var(--muted); margin-top: 10px; }
+  .done-screen .big { font-size: 3rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">🇩🇪 B1+ Lern-App</div>
+  <button class="nav-btn active" onclick="showSection('home')">Plán</button>
+  <button class="nav-btn" onclick="showSection('flashcards')">Flashcards</button>
+  <button class="nav-btn" onclick="showSection('quiz')">Kvíz</button>
+  <button class="nav-btn" onclick="showSection('grammar')">Gramatika</button>
+</nav>
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+</div>
+
+<main>
+
+<!-- HOME / STUDY PLAN -->
+<div class="section active" id="home">
+  <div class="home-hero">
+    <h1>Tvoj <span>7-dňový plán</span><br>Mittelpunkt B1+</h1>
+    <p>Lekcie 5 (Bývanie) & 6 (Objavovanie) – slovíčka aj gramatika.<br>Každý deň ~30–40 minút.</p>
+  </div>
+
+  <div class="tip-box">
+    <strong>💡 Tip pre efektívne učenie:</strong>
+    Opakuj každý deň – aj 10 minút ráno a 20 minút večer je lepšie ako 3 hodiny naraz. Použi flashcards ako zahriatie, potom kvíz na overenie!
+  </div>
+
+  <div class="week-grid">
+    <div class="day-card" onclick="showSection('flashcards'); setDeck('l5-basic')">
+      <h3>📅 Deň 1</h3>
+      <p>Lektion 5A–5B: Základná slovná zásoba o bývaní</p>
+      <span class="badge">Flashcards L5</span>
+    </div>
+    <div class="day-card" onclick="showSection('grammar'); showGramTab('adj')">
+      <h3>📅 Deň 2</h3>
+      <p>Gramatika: Skloňovanie prídavných mien, Passiv</p>
+      <span class="badge">Gramatika</span>
+    </div>
+    <div class="day-card" onclick="showSection('flashcards'); setDeck('l5-advanced')">
+      <h3>📅 Deň 3</h3>
+      <p>Lektion 5C–5F: Pokročilá slovná zásoba o bývaní</p>
+      <span class="badge">Flashcards L5+</span>
+    </div>
+    <div class="day-card" onclick="showSection('flashcards'); setDeck('l6-basic')">
+      <h3>📅 Deň 4</h3>
+      <p>Lektion 6A–6C: Objavovanie, šport, rutina</p>
+      <span class="badge">Flashcards L6</span>
+    </div>
+    <div class="day-card" onclick="showSection('grammar'); showGramTab('verb')">
+      <h3>📅 Deň 5</h3>
+      <p>Gramatika: Slovesné väzby, slovosled, negácia</p>
+      <span class="badge">Gramatika</span>
+    </div>
+    <div class="day-card" onclick="showSection('flashcards'); setDeck('l6-advanced')">
+      <h3>📅 Deň 6</h3>
+      <p>Lektion 6D–6F: Zvedavosť, literatúra, objavy</p>
+      <span class="badge">Flashcards L6+</span>
+    </div>
+    <div class="day-card" onclick="showSection('quiz')">
+      <h3>📅 Deň 7</h3>
+      <p>Finálne opakovanie: Veľký kvíz z L5+L6</p>
+      <span class="badge">Kvíz</span>
+    </div>
+    <div class="day-card" onclick="showSection('quiz')">
+      <h3>🎯 Skúška</h3>
+      <p>Rýchle flashcards + kvíz ako záverečná príprava</p>
+      <span class="badge">Preskúšanie</span>
+    </div>
+  </div>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="section" id="flashcards">
+  <div class="fc-meta">
+    <h2>Flashcards</h2>
+    <span class="fc-counter" id="fcCounter">1 / 1</span>
+  </div>
+
+  <div class="deck-select">
+    <button class="deck-btn active" onclick="setDeck('l5-basic')">L5 Základné</button>
+    <button class="deck-btn" onclick="setDeck('l5-advanced')">L5 Pokročilé</button>
+    <button class="deck-btn" onclick="setDeck('l6-basic')">L6 Základné</button>
+    <button class="deck-btn" onclick="setDeck('l6-advanced')">L6 Pokročilé</button>
+  </div>
+
+  <div class="flashcard-wrap">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="fc-face fc-front">
+        <div class="fc-article" id="fcArticle"></div>
+        <div class="fc-word" id="fcWord">–</div>
+        <div class="fc-plural" id="fcPlural"></div>
+        <div class="fc-hint">Klikni pre preklad →</div>
+      </div>
+      <div class="fc-face fc-back">
+        <div class="fc-translation" id="fcTranslation">–</div>
+        <div class="fc-example" id="fcExample">–</div>
+        <div class="fc-plural" id="fcBackPlural"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-controls">
+    <button class="fc-btn wrong" onclick="markCard(false)">✗ Nevedel(a)</button>
+    <button class="fc-btn flip" onclick="flipCard()">Otočiť</button>
+    <button class="fc-btn correct" onclick="markCard(true)">✓ Vedel(a)</button>
+  </div>
+
+  <div class="fc-score">
+    <span class="score-correct">✓ Správne: <strong id="scoreCorrect">0</strong></span>
+    <span class="score-wrong">✗ Nesprávne: <strong id="scoreWrong">0</strong></span>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="section" id="quiz">
+  <div class="fc-meta">
+    <h2>Kvíz</h2>
+    <span class="fc-counter" id="quizCounter">Otázka 1</span>
+  </div>
+  <div id="quizContainer"></div>
+  <div class="done-screen" id="quizDone" style="display:none">
+    <div class="big">🎉</div>
+    <h2>Kvíz dokončený!</h2>
+    <p id="quizResult"></p>
+    <br>
+    <button class="fc-btn flip" onclick="startQuiz()" style="margin-top:16px">Zopakovať kvíz</button>
+  </div>
+</div>
+
+<!-- GRAMMAR -->
+<div class="section" id="grammar">
+  <div class="fc-meta">
+    <h2>Gramatika</h2>
+  </div>
+
+  <div class="grammar-tabs">
+    <button class="gram-tab active" onclick="showGramTab('adj')">Adjektivdeklination</button>
+    <button class="gram-tab" onclick="showGramTab('passiv')">Passiv</button>
+    <button class="gram-tab" onclick="showGramTab('verb')">Slovesné väzby</button>
+    <button class="gram-tab" onclick="showGramTab('wort')">Slovosled</button>
+    <button class="gram-tab" onclick="showGramTab('konj')">Konjunktiv II</button>
+  </div>
+
+  <!-- ADJEKTIVDEKLINATION -->
+  <div class="gram-panel active" id="gram-adj">
+    <div class="gram-card">
+      <h3>Skloňovanie prídavných mien (Adjektivdeklination)</h3>
+      <p>V nemčine sa prídavné mená skloňujú rôzne podľa toho, aký člen pred nimi stojí. V L5 sa používajú vo vetách o bývaní.</p>
+
+      <div class="rule-box">
+        <strong>Po určitom člene (der/die/das)</strong> → slabé skloňovanie (-e, -en)<br>
+        <span class="example">Das ist das alte Haus. | Ich wohne in der schönen Wohnung.</span>
+      </div>
+
+      <table>
+        <tr><th>Pád</th><th>m (der)</th><th>f (die)</th><th>n (das)</th><th>Pl. (die)</th></tr>
+        <tr><td>Nom.</td><td><strong>alte</strong></td><td><strong>alte</strong></td><td><strong>alte</strong></td><td><strong>alten</strong></td></tr>
+        <tr><td>Akk.</td><td><strong>alten</strong></td><td><strong>alte</strong></td><td><strong>alte</strong></td><td><strong>alten</strong></td></tr>
+        <tr><td>Dat.</td><td><strong>alten</strong></td><td><strong>alten</strong></td><td><strong>alten</strong></td><td><strong>alten</strong></td></tr>
+        <tr><td>Gen.</td><td><strong>alten</strong></td><td><strong>alten</strong></td><td><strong>alten</strong></td><td><strong>alten</strong></td></tr>
+      </table>
+
+      <div class="rule-box" style="margin-top:14px">
+        <strong>Po neurčitom člene (ein/eine/ein)</strong> → zmiešané skloňovanie<br>
+        <span class="example">Ein großes Haus. | Eine helle Wohnung. | Einem alten Mann.</span>
+      </div>
+
+      <table>
+        <tr><th>Pád</th><th>m (ein)</th><th>f (eine)</th><th>n (ein)</th></tr>
+        <tr><td>Nom.</td><td><strong>großer</strong></td><td><strong>große</strong></td><td><strong>großes</strong></td></tr>
+        <tr><td>Akk.</td><td><strong>großen</strong></td><td><strong>große</strong></td><td><strong>großes</strong></td></tr>
+        <tr><td>Dat.</td><td><strong>großen</strong></td><td><strong>großen</strong></td><td><strong>großen</strong></td></tr>
+      </table>
+      <p style="margin-top:10px" class="sk">🇸🇰 V slovenčine adjektívum takisto súhlasí so podstatným menom, ale v nemčine závisí aj od člena!</p>
+    </div>
+  </div>
+
+  <!-- PASSIV -->
+  <div class="gram-panel" id="gram-passiv">
+    <div class="gram-card">
+      <h3>Passiv (Trpný rod)</h3>
+      <p>Trpný rod (Passiv) sa tvorí pomocou <strong>werden + Partizip II</strong>. Dôležitý pre L5 (Wohntrends).</p>
+
+      <div class="rule-box">
+        <strong>Präsens Passiv:</strong> werden (prítomný čas) + Partizip II<br>
+        <span class="example">Die Wohnung <strong>wird</strong> renoviert. (Byt sa rekonštruuje.)</span><br>
+        <span class="example">Die Häuser <strong>werden</strong> gebaut. (Domy sa stavajú.)</span>
+      </div>
+
+      <table>
+        <tr><th>Osoba</th><th>Aktiv</th><th>Passiv</th></tr>
+        <tr><td>ich</td><td>renoviere</td><td>werde renoviert</td></tr>
+        <tr><td>du</td><td>renovierst</td><td>wirst renoviert</td></tr>
+        <tr><td>er/sie</td><td>renoviert</td><td>wird renoviert</td></tr>
+        <tr><td>wir</td><td>renovieren</td><td>werden renoviert</td></tr>
+        <tr><td>sie/Sie</td><td>renovieren</td><td>werden renoviert</td></tr>
+      </table>
+
+      <div class="rule-box" style="margin-top:14px">
+        <strong>Passiv s modálnym slovesom:</strong><br>
+        <span class="example">Die Miete <strong>muss bezahlt werden</strong>. (Nájom musí byť zaplatený.)</span><br>
+        <span class="example">Der Vertrag <strong>kann verlängert werden</strong>. (Zmluva môže byť predĺžená.)</span>
+      </div>
+      <p class="sk">🇸🇰 Slovenčina: „rekonštruuje sa / stavia sa" – v nemčine to vyjadruješ cez werden+Partizip II.</p>
+    </div>
+  </div>
+
+  <!-- VERBVALENZEN -->
+  <div class="gram-panel" id="gram-verb">
+    <div class="gram-card">
+      <h3>Slovesné väzby (Verben und Ergänzungen) – L6</h3>
+      <p>V Lektion 6 sa učíš slovesá, ktoré požadujú určitý pád alebo predložku.</p>
+
+      <div class="rule-box">
+        <strong>Sloveso + Akkusativ:</strong><br>
+        <span class="example">entdecken + Akk → <strong>Er entdeckt</strong> die Welt.</span><br>
+        <span class="example">brechen + Akk → <strong>Sie bricht</strong> die Routine.</span>
+      </div>
+
+      <table>
+        <tr><th>Sloveso</th><th>Väzba</th><th>Príklad</th></tr>
+        <tr><td>sich interessieren</td><td>für + Akk</td><td class="example">Er interessiert sich für Sport.</td></tr>
+        <tr><td>sich freuen</td><td>über + Akk / auf + Akk</td><td class="example">Ich freue mich auf die Reise.</td></tr>
+        <tr><td>träumen</td><td>von + Dat</td><td class="example">Sie träumt von einem Abenteuer.</td></tr>
+        <tr><td>berichten</td><td>über + Akk / von + Dat</td><td class="example">Er berichtet über seine Reise.</td></tr>
+        <tr><td>sich gewöhnen</td><td>an + Akk</td><td class="example">Ich gewöhne mich an die Kälte.</td></tr>
+        <tr><td>verzichten</td><td>auf + Akk</td><td class="example">Er verzichtet auf Alkohol.</td></tr>
+        <tr><td>teilnehmen</td><td>an + Dat</td><td class="example">Sie nimmt am Kurs teil.</td></tr>
+      </table>
+      <p class="sk" style="margin-top:10px">🇸🇰 Tieto väzby si treba naučiť naspamäť – nemčina má pevné predložky pri každom slovese.</p>
+    </div>
+  </div>
+
+  <!-- WORTSTELLUNG -->
+  <div class="gram-panel" id="gram-wort">
+    <div class="gram-card">
+      <h3>Slovosled (Wortstellung) – Akkusativ & Dativ</h3>
+      <p>Keď vo vete máš obe doplnenia (Akkusativ aj Dativ), poradie závisí od toho, čo je zámenné slovo.</p>
+
+      <div class="rule-box">
+        <strong>Pravidlo:</strong> Pronomen pred Nomen, Dativ pred Akkusativ (ak nie sú obe zámenné)<br><br>
+        <span class="example">Ich gebe <strong>dem Freund das Buch</strong>. (Dat-Nomen → Akk-Nomen)</span><br>
+        <span class="example">Ich gebe <strong>ihm das Buch</strong>. (Dat-Pron → Akk-Nomen)</span><br>
+        <span class="example">Ich gebe <strong>es dem Freund</strong>. (Akk-Pron → Dat-Nomen)</span><br>
+        <span class="example">Ich gebe <strong>es ihm</strong>. (Akk-Pron → Dat-Pron)</span>
+      </div>
+
+      <table>
+        <tr><th>Situácia</th><th>Poradie</th></tr>
+        <tr><td>Oba sú mená (Nomen)</td><td><strong>Dativ → Akkusativ</strong></td></tr>
+        <tr><td>Dativ je zámeno</td><td><strong>Dativ → Akkusativ</strong></td></tr>
+        <tr><td>Akkusativ je zámeno</td><td><strong>Akkusativ → Dativ</strong></td></tr>
+        <tr><td>Oba sú zámená</td><td><strong>Akkusativ → Dativ</strong></td></tr>
+      </table>
+      <p class="sk" style="margin-top:10px">🇸🇰 Jednoduchý trik: Zámeno vždy ide skôr. Ak sú obaja mená, Dativ je prvý.</p>
+    </div>
+  </div>
+
+  <!-- KONJUNKTIV II -->
+  <div class="gram-panel" id="gram-konj">
+    <div class="gram-card">
+      <h3>Konjunktiv II – L5 (želania, podmienky)</h3>
+      <p>Konjunktiv II sa používa na vyjadrenie nereálnych želaní, zdvorilých žiadostí a podmienok.</p>
+
+      <div class="rule-box">
+        <strong>Tvorenie:</strong> würde + Infinitiv (hovorový jazyk)<br>
+        <span class="example">Ich <strong>würde</strong> gern in einem großen Haus wohnen.</span><br><br>
+        <strong>Silné slovesá – vlastné tvary:</strong><br>
+        <span class="example">sein → <strong>wäre</strong> | haben → <strong>hätte</strong> | können → <strong>könnte</strong></span><br>
+        <span class="example">müssen → <strong>müsste</strong> | dürfen → <strong>dürfte</strong> | sollen → <strong>sollte</strong></span>
+      </div>
+
+      <table>
+        <tr><th>Použitie</th><th>Príklad</th></tr>
+        <tr><td>Želanie</td><td class="example">Ich <strong>hätte</strong> gern eine größere Wohnung.</td></tr>
+        <tr><td>Podmienka</td><td class="example">Wenn ich reich <strong>wäre</strong>, <strong>würde</strong> ich ein Haus kaufen.</td></tr>
+        <tr><td>Zdvorilá žiadosť</td><td class="example"><strong>Könnten</strong> Sie mir helfen?</td></tr>
+        <tr><td>Rada</td><td class="example">Du <strong>solltest</strong> mehr schlafen.</td></tr>
+      </table>
+      <p class="sk" style="margin-top:10px">🇸🇰 = slovenský kondicionál „by" (ja by som, keby som bol...). würde+Inf. je najbezpečnejšia forma.</p>
+    </div>
+  </div>
+
+</div><!-- end grammar -->
+
+</main>
+
+<script>
+// ===================== DATA =====================
+
+const decks = {
+  'l5-basic': [
+    { article:'die', word:'Miete', plural:'Mieten', translation:'nájomné', sk:'mesačný nájom za byt', example:'Die Miete ist sehr hoch in München.' },
+    { article:'die', word:'Wohnung', plural:'Wohnungen', translation:'byt', sk:'', example:'Ich suche eine Wohnung mit zwei Zimmern.' },
+    { article:'das', word:'Mietangebot', plural:'Mietangebote', translation:'ponuka nájmu', sk:'', example:'Es gibt viele Mietangebote online.' },
+    { article:'der', word:'Vermieter', plural:'Vermieter', translation:'prenajímateľ', sk:'ten, kto prenajíma byt', example:'Der Vermieter renoviert die Wohnung.' },
+    { article:'der', word:'Mieter', plural:'Mieter', translation:'nájomník', sk:'', example:'Der Mieter zahlt die Miete pünktlich.' },
+    { article:'der', word:'Mietvertrag', plural:'Mietverträge', translation:'nájomná zmluva', sk:'', example:'Wir unterschreiben den Mietvertrag morgen.' },
+    { article:'das', word:'Erdgeschoss', plural:'', translation:'prízemie', sk:'', example:'Die Wohnung liegt im Erdgeschoss.' },
+    { article:'die', word:'Nebenkosten', plural:'', translation:'vedľajšie náklady', sk:'energie, voda atď.', example:'Die Nebenkosten betragen 150 Euro.' },
+    { article:'die', word:'Kaution', plural:'Kautionen', translation:'záloha / kaucia', sk:'peniaze uložené ako istota', example:'Man muss drei Monatsmieten als Kaution zahlen.' },
+    { article:'das', word:'Stockwerk', plural:'Stockwerke', translation:'poschodie', sk:'', example:'Ich wohne im dritten Stockwerk.' },
+    { article:'die', word:'Heizung', plural:'Heizungen', translation:'kúrenie', sk:'', example:'Die Heizung funktioniert nicht.' },
+    { article:'der', word:'Aufzug', plural:'Aufzüge', translation:'výťah', sk:'', example:'Das Gebäude hat keinen Aufzug.' },
+    { article:'', word:'umziehen', plural:'', translation:'presťahovať sa', sk:'zmiešané sloveso: zieht um, ist umgezogen', example:'Wir ziehen nächsten Monat um.' },
+    { article:'', word:'kündigen', plural:'', translation:'vypovedať / dať výpoveď', sk:'výpoveď z nájmu alebo práce', example:'Er hat den Mietvertrag gekündigt.' },
+    { article:'', word:'renovieren', plural:'', translation:'rekonštruovať', sk:'opraviť, obnoviť', example:'Die Wohnung wird gerade renoviert.' },
+  ],
+  'l5-advanced': [
+    { article:'das', word:'Wohngemeinschaft', plural:'', translation:'spolubývanie (WG)', sk:'skratka WG – byt s viacerými nájomníkmi', example:'In einer WG teilt man die Kosten.' },
+    { article:'der', word:'Hausmeister', plural:'Hausmeister', translation:'správca domu', sk:'', example:'Der Hausmeister repariert alles.' },
+    { article:'die', word:'Wohnlage', plural:'Wohnlagen', translation:'poloha bytu', sk:'kde sa byt nachádza', example:'Die Wohnlage ist sehr zentral.' },
+    { article:'das', word:'Tauschgeschäft', plural:'Tauschgeschäfte', translation:'výmenný obchod', sk:'L5B – výmena bytu', example:'Das Tauschgeschäft war sehr vorteilhaft.' },
+    { article:'der', word:'Wohntrend', plural:'Wohntrends', translation:'bytový trend', sk:'L5C', example:'Tiny Houses sind ein aktueller Wohntrend.' },
+    { article:'das', word:'Tiny House', plural:'Tiny Houses', translation:'malý dom', sk:'moderný trend – miniatúrny dom', example:'Immer mehr Menschen leben in Tiny Houses.' },
+    { article:'die', word:'Gemeinschaft', plural:'Gemeinschaften', translation:'komunita / spoločenstvo', sk:'', example:'Im Ökodorf lebt man in einer Gemeinschaft.' },
+    { article:'das', word:'Ökodorf', plural:'Ökodörfer', translation:'ekologická dedina', sk:'L5E – alternatívne bývanie', example:'Im Ökodorf gibt es keine Autos.' },
+    { article:'die', word:'Unterkunft', plural:'Unterkünfte', translation:'ubytovanie', sk:'L5F – dočasné bývanie', example:'Wir suchen eine günstige Unterkunft.' },
+    { article:'', word:'sich einrichten', plural:'', translation:'zariadiť si (byt)', sk:'', example:'Ich möchte mein Zimmer neu einrichten.' },
+    { article:'', word:'vermieten', plural:'', translation:'prenajímať', sk:'', example:'Sie vermietet ihre Wohnung über Airbnb.' },
+    { article:'die', word:'Fläche', plural:'Flächen', translation:'plocha', sk:'napr. 60m² Fläche', example:'Die Wohnung hat eine Fläche von 80 Quadratmetern.' },
+    { article:'', word:'vorschreiben', plural:'', translation:'predpisovať', sk:'', example:'Die Hausordnung schreibt das vor.' },
+    { article:'die', word:'Hausordnung', plural:'Hausordnungen', translation:'domový poriadok', sk:'pravidlá v bytovom dome', example:'Die Hausordnung verbietet laute Musik nach 22 Uhr.' },
+    { article:'', word:'sich leisten', plural:'', translation:'dovoliť si (finančne)', sk:'', example:'Ich kann mir keine große Wohnung leisten.' },
+  ],
+  'l6-basic': [
+    { article:'die', word:'Entdeckung', plural:'Entdeckungen', translation:'objav', sk:'L6A – hlavná téma lekcie', example:'Die Entdeckung Amerikas war historisch.' },
+    { article:'der', word:'Extremsport', plural:'Extremsportarten', translation:'extrémny šport', sk:'L6B', example:'Klettern ist ein beliebter Extremsport.' },
+    { article:'die', word:'Routine', plural:'Routinen', translation:'rutina', sk:'L6C – Mit Routinen brechen', example:'Es ist gut, manchmal die Routine zu brechen.' },
+    { article:'der', word:'Wissensdurst', plural:'', translation:'smäd po vedomostiach', sk:'L6D – túžba po poznaní', example:'Kinder haben einen natürlichen Wissensdurst.' },
+    { article:'die', word:'Neugier', plural:'', translation:'zvedavosť', sk:'', example:'Neugier ist eine wichtige Eigenschaft.' },
+    { article:'', word:'entdecken', plural:'', translation:'objaviť', sk:'', example:'Er hat eine neue Höhle entdeckt.' },
+    { article:'', word:'erfahren', plural:'', translation:'zažiť / dozvedieť sa', sk:'', example:'Ich möchte viel Neues erfahren.' },
+    { article:'', word:'wagen', plural:'', translation:'odvážiť sa', sk:'', example:'Man muss etwas wagen, um Neues zu entdecken.' },
+    { article:'', word:'überwinden', plural:'', translation:'prekonať', sk:'napr. strach', example:'Sie hat ihre Angst überwunden.' },
+    { article:'der', word:'Abenteurer', plural:'Abenteurer', translation:'dobrodruh', sk:'', example:'Er ist ein echter Abenteurer.' },
+    { article:'das', word:'Risiko', plural:'Risiken', translation:'riziko', sk:'', example:'Extremsport ist mit Risiko verbunden.' },
+    { article:'', word:'klettern', plural:'', translation:'liezť / lezecky stúpať', sk:'sein – ist geklettert', example:'Sie klettert gern auf Berge.' },
+    { article:'', word:'verzichten (auf)', plural:'', translation:'vzdať sa (čoho)', sk:'verzichten auf + Akkusativ', example:'Er verzichtet auf Fleisch.' },
+    { article:'die', word:'Herausforderung', plural:'Herausforderungen', translation:'výzva', sk:'', example:'Das Examen ist eine große Herausforderung.' },
+    { article:'', word:'scheitern', plural:'', translation:'zlyhať / stroskotať', sk:'sein – ist gescheitert', example:'Das Projekt ist gescheitert.' },
+  ],
+  'l6-advanced': [
+    { article:'der', word:'Forschungsdrang', plural:'', translation:'bádateľský pud', sk:'L6D – túžba skúmať', example:'Wissenschaftler haben einen starken Forschungsdrang.' },
+    { article:'', word:'sich gewöhnen (an)', plural:'', translation:'zvyknúť si (na)', sk:'sich gewöhnen an + Akkusativ', example:'Ich gewöhne mich an das neue Leben.' },
+    { article:'die', word:'Leidenschaft', plural:'Leidenschaften', translation:'vášeň', sk:'', example:'Lesen ist meine Leidenschaft.' },
+    { article:'der', word:'Erkundungsgeist', plural:'', translation:'skúmavý duch', sk:'', example:'Kinder haben einen starken Erkundungsgeist.' },
+    { article:'', word:'berichten (über)', plural:'', translation:'referovať (o niečom)', sk:'berichten über + Akkusativ', example:'Er berichtet über seine Abenteuer.' },
+    { article:'das', word:'Leseerlebnis', plural:'Leseerlebnisse', translation:'čitateľský zážitok', sk:'L6E – Literatur entdecken', example:'Das Buch war ein tolles Leseerlebnis.' },
+    { article:'die', word:'Buchkritik', plural:'Buchkritiken', translation:'literárna kritika', sk:'', example:'Er schreibt Buchkritiken für eine Zeitung.' },
+    { article:'', word:'faszinieren', plural:'', translation:'fascinovať', sk:'', example:'Die Geschichte fasziniert mich.' },
+    { article:'', word:'begeistern', plural:'', translation:'nadchnúť', sk:'', example:'Der Film hat mich begeistert.' },
+    { article:'', word:'sich informieren (über)', plural:'', translation:'informovať sa (o)', sk:'', example:'Ich informiere mich über das Thema.' },
+    { article:'die', word:'Ausstellung', plural:'Ausstellungen', translation:'výstava', sk:'L6F – Kursausstellung', example:'Wir bereiten eine Ausstellung vor.' },
+    { article:'', word:'präsentieren', plural:'', translation:'prezentovať', sk:'', example:'Sie präsentiert ihre Arbeit vor der Klasse.' },
+    { article:'das', word:'Ergebnis', plural:'Ergebnisse', translation:'výsledok', sk:'', example:'Das Ergebnis ist besser als erwartet.' },
+    { article:'', word:'sich trauen', plural:'', translation:'odhodlať sa / troufnúť si', sk:'', example:'Er traut sich nicht zu fragen.' },
+    { article:'die', word:'Weltreise', plural:'Weltreisen', translation:'cesta okolo sveta', sk:'', example:'Sein Traum ist eine Weltreise zu machen.' },
+  ]
+};
+
+// ===================== QUIZ DATA =====================
+const quizData = [
+  { type:'Preklad', q:'Čo znamená „die Miete"?', opts:['nájomné','výťah','poschodie','kúrenie'], ans:0, exp:'Die Miete = nájomné. Zaplatíš ju mesačne prenajímateľovi (Vermieter).' },
+  { type:'Doplň', q:'Die Wohnung ___ gerade renoviert. (Passiv Präsens)', opts:['ist','wird','hat','war'], ans:1, exp:'Passiv Präsens = werden + Partizip II → wird renoviert.' },
+  { type:'Preklad', q:'Čo znamená „entdecken"?', opts:['vzlietnuť','objaviť','zabudnúť','kúpiť'], ans:1, exp:'entdecken = objaviť. Entdeckung = objav.' },
+  { type:'Gramatika', q:'Vyber správnu formu: "Ich wohne in ___ schönen Wohnung."', opts:['der','die','das','dem'], ans:0, exp:'Wohnung je ženský rod (die). Po "in" s Dativom: in der schönen Wohnung.' },
+  { type:'Preklad', q:'Čo znamená „verzichten auf"?', opts:['zaujímať sa o','vzdať sa niečoho','starať sa o','čakať na'], ans:1, exp:'verzichten auf + Akkusativ = vzdať sa niečoho. Napr. Er verzichtet auf Fleisch.' },
+  { type:'Doplň', q:'Konjunktiv II: Ich ___ gern eine größere Wohnung.', opts:['hätte','hatte','habe','haben'], ans:0, exp:'hätte = Konjunktiv II od "haben". Používa sa na vyjadrenie želaní.' },
+  { type:'Preklad', q:'Čo je "die Herausforderung"?', opts:['výzva','strach','úspech','problém'], ans:0, exp:'Herausforderung = výzva, niečo čo ťa preverí.' },
+  { type:'Gramatika', q:'Slovosled: "Ich gebe ___ ."  (es, dem Freund)', opts:['dem Freund es','es dem Freund','dem Freund ihm','ihm dem Freund'], ans:1, exp:'Keď Akk je zámeno (es), ide PRED Dativ-Nomen. → es dem Freund.' },
+  { type:'Preklad', q:'Čo znamená „die Neugier"?', opts:['nostalgia','zvedavosť','radosť','smútok'], ans:1, exp:'Neugier = zvedavosť. Neugierig sein = byť zvedavý.' },
+  { type:'Passiv', q:'Utvor Passiv: "Man baut das Haus."', opts:['Das Haus wird gebaut.','Das Haus ist gebaut.','Das Haus hat gebaut.','Das Haus war bauen.'], ans:0, exp:'Passiv Präsens: Das Haus WIRD gebaut. (werden + Partizip II)' },
+  { type:'Preklad', q:'Čo znamená „umziehen"?', opts:['obliecť sa','presťahovať sa','obkľúčiť','vrátiť sa'], ans:1, exp:'umziehen = presťahovať sa. Je to rozlučiteľné sloveso: zieht um, ist umgezogen.' },
+  { type:'Väzba', q:'"Er interessiert sich ___ Sport."', opts:['für','auf','an','über'], ans:0, exp:'sich interessieren FÜR + Akkusativ. Er interessiert sich für Sport.' },
+  { type:'Preklad', q:'Čo je "das Ökodorf"?', opts:['ekologické auto','ekologická dedina','organický obchod','zelený park'], ans:1, exp:'Ökodorf = ekologická dedina. L5E – alternatívny spôsob bývania.' },
+  { type:'Väzba', q:'"Sie träumt ___ einem Abenteuer."', opts:['von','über','für','an'], ans:0, exp:'träumen VON + Dativ. Sie träumt von einem Abenteuer.' },
+  { type:'Gramatika', q:'Ein ___ Haus. (groß – Nom., n)', opts:['großes','großer','große','großen'], ans:0, exp:'Po neurčitom člene "ein", rod stredný (das), Nominativ → großES Haus.' },
+];
+
+// ===================== STATE =====================
+let currentDeck = 'l5-basic';
+let cardIndex = 0;
+let isFlipped = false;
+let scoreCorrect = 0;
+let scoreWrong = 0;
+let shuffledDeck = [];
+
+let quizIndex = 0;
+let quizScore = 0;
+let shuffledQuiz = [];
+
+// ===================== SECTIONS =====================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i) => {
+    const ids = ['home','flashcards','quiz','grammar'];
+    b.classList.toggle('active', ids[i] === id);
+  });
+  if(id === 'flashcards') renderCard();
+  if(id === 'quiz') startQuiz();
+}
+
+// ===================== FLASHCARDS =====================
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function setDeck(name) {
+  currentDeck = name;
+  cardIndex = 0;
+  isFlipped = false;
+  scoreCorrect = 0;
+  scoreWrong = 0;
+  shuffledDeck = shuffle(decks[name]);
+  document.getElementById('scoreCorrect').textContent = '0';
+  document.getElementById('scoreWrong').textContent = '0';
+  document.querySelectorAll('.deck-btn').forEach(b => b.classList.remove('active'));
+  const deckMap = {'l5-basic':0,'l5-advanced':1,'l6-basic':2,'l6-advanced':3};
+  document.querySelectorAll('.deck-btn')[deckMap[name]]?.classList.add('active');
+  renderCard();
+}
+
+function renderCard() {
+  if(!shuffledDeck.length) shuffledDeck = shuffle(decks[currentDeck]);
+  const card = shuffledDeck[cardIndex];
+  if(!card) return;
+
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  isFlipped = false;
+
+  document.getElementById('fcArticle').textContent = card.article || '';
+  document.getElementById('fcWord').textContent = card.word;
+  document.getElementById('fcPlural').textContent = card.plural ? `Pl: ${card.plural}` : '';
+  document.getElementById('fcTranslation').textContent = card.translation;
+  document.getElementById('fcExample').textContent = card.example;
+  document.getElementById('fcBackPlural').textContent = card.sk ? `🇸🇰 ${card.sk}` : '';
+  document.getElementById('fcCounter').textContent = `${cardIndex+1} / ${shuffledDeck.length}`;
+
+  const pct = ((cardIndex+1)/shuffledDeck.length)*100;
+  document.getElementById('progressBar').style.width = pct+'%';
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function markCard(correct) {
+  if(correct) {
+    scoreCorrect++;
+    document.getElementById('scoreCorrect').textContent = scoreCorrect;
+  } else {
+    scoreWrong++;
+    document.getElementById('scoreWrong').textContent = scoreWrong;
+  }
+  cardIndex++;
+  if(cardIndex >= shuffledDeck.length) {
+    cardIndex = 0;
+    shuffledDeck = shuffle(decks[currentDeck]);
+  }
+  renderCard();
+}
+
+// ===================== QUIZ =====================
+function startQuiz() {
+  quizIndex = 0;
+  quizScore = 0;
+  shuffledQuiz = shuffle(quizData);
+  document.getElementById('quizDone').style.display = 'none';
+  document.getElementById('quizContainer').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = shuffledQuiz[quizIndex];
+  document.getElementById('quizCounter').textContent = `Otázka ${quizIndex+1} / ${shuffledQuiz.length}`;
+  const pct = ((quizIndex+1)/shuffledQuiz.length)*100;
+  document.getElementById('progressBar').style.width = pct+'%';
+
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = `
+    <div class="quiz-q">
+      <div class="q-type">${q.type}</div>
+      <h3>${q.q}</h3>
+      <div class="quiz-options">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="checkAnswer(${i})">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="feedback"></div>
+      <button class="quiz-next-btn" id="nextBtn" onclick="nextQuestion()">
+        ${quizIndex+1 < shuffledQuiz.length ? 'Ďalšia otázka →' : 'Zobraziť výsledok'}
+      </button>
+    </div>
+  `;
+}
+
+function checkAnswer(chosen) {
+  const q = shuffledQuiz[quizIndex];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((b,i) => {
+    b.disabled = true;
+    if(i === q.ans) b.classList.add('correct-ans');
+    if(i === chosen && chosen !== q.ans) b.classList.add('wrong-ans');
+  });
+
+  const fb = document.getElementById('feedback');
+  const correct = chosen === q.ans;
+  if(correct) quizScore++;
+  fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'fail');
+  fb.textContent = (correct ? '✓ Správne! ' : '✗ Nesprávne. ') + q.exp;
+
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if(quizIndex >= shuffledQuiz.length) {
+    document.getElementById('quizContainer').style.display = 'none';
+    document.getElementById('quizDone').style.display = 'block';
+    const pct = Math.round((quizScore/shuffledQuiz.length)*100);
+    document.getElementById('quizResult').textContent =
+      `Správne: ${quizScore} / ${shuffledQuiz.length} (${pct}%) – ${pct>=80?'Výborne! Si pripravený(á)! 🎉':pct>=60?'Dobre, ešte trochu precvičiť! 💪':'Opakuj slovíčka a skús znova 📚'}`;
+    document.getElementById('progressBar').style.width = '100%';
+    return;
+  }
+  renderQuestion();
+}
+
+// ===================== GRAMMAR TABS =====================
+function showGramTab(id) {
+  document.querySelectorAll('.gram-tab').forEach((t,i) => {
+    const ids = ['adj','passiv','verb','wort','konj'];
+    t.classList.toggle('active', ids[i] === id);
+  });
+  document.querySelectorAll('.gram-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('gram-'+id).classList.add('active');
+}
+
+// ===================== INIT =====================
+shuffledDeck = shuffle(decks['l5-basic']);
+shuffledQuiz = shuffle(quizData);
+</script>
+</body>
+</html>
